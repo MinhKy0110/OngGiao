@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${publicTitle} + ' - CinemaHub'">CinemaHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/site.css(v='20260406-3')}" href="/css/site.css?v=20260406-3">
+</head>
+<body class="public-homepage"
+      th:classappend="' public-page-' + ${publicPage}"
+      th:attr="data-public-page=${publicPage},data-authenticated=${isAuthenticated},data-user-name=${currentUserDisplayName},data-is-admin=${isAdmin},data-is-staff=${isStaff}">
+    <header th:replace="~{fragments/public-navbar :: navbar(${publicPage}, ${isAuthenticated}, ${isAdmin}, ${isStaff}, ${currentUserDisplayName}, ${currentUserInitials})}"></header>
+
+    <div class="public-page-shell">
+        <main class="public-main">
+            <section th:if="${publicPage == 'home'}" class="public-hero-section public-home-hero">
+                <div class="public-hero-copy">
+                    <p class="eyebrow" th:text="${publicTitle}">Trang chủ</p>
+                    <h1 th:text="${publicHeroTitle}">Đặt vé phim nhanh hơn, đẹp hơn, rõ ràng hơn.</h1>
+                    <p th:text="${publicHeroDescription}">Khám phá phim nổi bật, đặt vé nhanh và tìm rạp phù hợp trong một giao diện cinema hiện đại.</p>
+                    <div class="public-hero-actions">
+                        <a class="primary-btn link-btn" th:href="@{/showtimes}">Đặt vé ngay</a>
+                        <a class="ghost-btn link-btn" th:href="@{/movies}">Xem phim đang chiếu</a>
+                    </div>
+                </div>
+
+                <aside class="public-featured-wrap">
+                    <div class="public-featured-backdrop"></div>
+                    <article class="public-featured-card">
+                        <p class="section-kicker">Phim nổi bật</p>
+                        <div class="public-featured-poster poster-fallback" id="featuredMoviePoster"></div>
+                        <div class="public-featured-body">
+                            <h2 id="featuredMovieTitle">Đang cập nhật phim nổi bật</h2>
+                            <p id="featuredMovieDescription">Hệ thống sẽ tự động chọn phim đang chiếu để hiển thị ở khu vực này.</p>
+                            <div class="tag-row public-featured-tags" id="featuredMovieMeta"></div>
+                            <div class="public-featured-actions">
+                                <a id="featuredMovieDetailBtn" class="secondary-btn link-btn" href="/movies/1">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </article>
+                </aside>
+            </section>
+
+            <section th:if="${publicPage != 'home'}" class="public-page-header panel">
+                <div class="public-page-header-copy">
+                    <p class="eyebrow" th:text="${publicTitle}">Phim</p>
+                    <h1 th:text="${publicTitle}">Phim</h1>
+                    <p th:text="${publicHeroDescription}">Lọc nhanh phim nổi bật, mở chi tiết rõ ràng và đi đến bước đặt vé ngay khi cần.</p>
+                </div>
+                <div class="public-page-header-actions">
+                    <a th:if="${publicPage == 'movies'}" class="secondary-btn link-btn" th:href="@{/showtimes}">Đặt vé nhanh</a>
+                    <a th:if="${publicPage == 'showtimes'}" class="secondary-btn link-btn" th:href="@{/movies}">Xem danh sách phim</a>
+                    <a th:if="${publicPage == 'cinemas'}" class="secondary-btn link-btn" th:href="@{/showtimes}">Xem lịch chiếu</a>
+                    <a th:if="${publicPage == 'offers'}" class="secondary-btn link-btn" th:href="@{/membership}">Đăng ký thành viên</a>
+                    <a class="ghost-btn link-btn" th:href="@{/}">Về trang chủ</a>
+                </div>
+            </section>
+
+            <section th:if="${publicPage == 'home'}" class="public-booking-shell">
+                <div class="panel public-booking-bar">
+                    <div>
+                        <p class="section-kicker">Đặt vé nhanh</p>
+                        <h3>Chọn phim, ngày và suất trong 1 rạp duy nhất với 5 phòng chiếu.</h3>
+                    </div>
+                    <div class="public-booking-grid">
+                        <label>
+                            <span>Chọn phim</span>
+                            <select id="quickMovieSelect"></select>
+                        </label>
+                        <label>
+                            <span>Chọn ngày</span>
+                            <select id="quickDateSelect"></select>
+                        </label>
+                        <label>
+                            <span>Chọn suất</span>
+                            <select id="quickShowtimeSelect"></select>
+                        </label>
+                        <button id="quickBookingBtn" class="primary-btn">Đặt vé</button>
+                    </div>
+                </div>
+            </section>
+
+            <section th:if="${publicPage == 'movies'}" class="public-toolbar-shell movies-filter-shell">
+                <div class="movie-search-bar">
+                    <div class="search-input-wrapper">
+                        <input id="movieSearchInput" type="text" placeholder="Tìm phim, thể loại...">
+                        <button type="button" class="search-btn" aria-label="Tìm kiếm phim">Tìm</button>
+                    </div>
+
+                    <div class="filter-chips" role="group" aria-label="Lọc trạng thái phim">
+                        <button type="button" class="chip active" data-movie-filter="ALL">Tất cả</button>
+                        <button type="button" class="chip" data-movie-filter="NOW_SHOWING">Đang chiếu</button>
+                        <button type="button" class="chip" data-movie-filter="COMING_SOON">Sắp chiếu</button>
+                        <button type="button" class="chip" data-movie-filter="HIGHLIGHT">Nổi bật</button>
+                    </div>
+                </div>
+            </section>
+
+            <section th:if="${publicPage == 'home' || publicPage == 'movies'}" class="public-section-block">
+                <div class="public-section-head">
+                    <div>
+                        <p class="section-kicker">Danh sách nổi bật</p>
+                        <h2>Phim đang chiếu</h2>
+                    </div>
+                    <span id="movieCount" class="muted"></span>
+                </div>
+                <div id="movieList" class="movie-grid public-movie-grid"></div>
+            </section>
+
+            <section th:if="${publicPage == 'home' || publicPage == 'movies'}" class="public-section-block">
+                <div class="public-section-head">
+                    <div>
+                        <p class="section-kicker">Sắp ra mắt</p>
+                        <h2>Phim sắp chiếu</h2>
+                    </div>
+                    <span id="comingSoonCount" class="muted"></span>
+                </div>
+                <div id="comingSoonList" class="movie-grid public-movie-grid"></div>
+            </section>
+
+            <section th:if="${publicPage == 'showtimes'}" class="public-showtime-browser-shell">
+                <div class="public-section-head">
+                    <div>
+                        <p class="section-kicker">Lịch chiếu toàn rạp</p>
+                        <h2>Xem suất chiếu đang mở bán trong 5 phòng chiếu</h2>
+                    </div>
+                </div>
+                <div id="showtimeScheduleMessage" class="feedback-box info">Đang tải lịch chiếu của rạp.</div>
+                <div id="showtimeCinemaList" class="cinema-list"></div>
+                <div id="showtimeScheduleDays" class="public-showtime-schedule-days"></div>
+            </section>
+
+            <section th:if="${publicPage == 'home'}" class="public-split-grid">
+                <section id="offers" class="panel public-offer-panel">
+                    <div class="public-section-head compact-head">
+                        <div>
+                            <p class="section-kicker">Ưu đãi</p>
+                            <h2>Quyền lợi dành cho người xem thường xuyên</h2>
+                        </div>
+                    </div>
+                    <div class="public-offer-grid">
+                        <article class="public-offer-card">
+                            <strong>Combo popcorn cuối tuần</strong>
+                            <p>Giảm giá khi đặt vé online và nhận ưu đãi thức ăn tại quầy cho các suất tối cuối tuần.</p>
+                        </article>
+                        <article class="public-offer-card">
+                            <strong>Thành viên CinemaHub</strong>
+                            <p>Tích điểm sau mỗi giao dịch để đổi ưu tiên vé và nhận thông báo suất chiếu sớm hơn.</p>
+                        </article>
+                        <article class="public-offer-card">
+                            <strong>Khuyến mãi sinh viên</strong>
+                            <p>Khung giờ tiết kiệm với thao tác đặt vé rõ ràng, phù hợp cho các nhóm người dùng thường xuyên.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="panel public-recommend-panel">
+                    <div class="public-section-head compact-head">
+                        <div>
+                            <p class="section-kicker">Dành cho bạn</p>
+                            <h2>Gợi ý cá nhân hóa</h2>
+                        </div>
+                        <span id="recommendationCount" class="muted"></span>
+                    </div>
+                    <div id="recommendationMessage" class="feedback-box info">Đang phân tích sở thích xem phim của bạn.</div>
+                    <div id="recommendedMovieList" class="recommendation-list"></div>
+                </section>
+            </section>
+
+            <section th:if="${publicPage == 'offers'}" class="public-section-block">
+                <div class="public-section-head">
+                    <div>
+                        <p class="section-kicker">Ưu đãi hiện có</p>
+                        <h2>Khuyến mãi và quyền lợi thành viên</h2>
+                    </div>
+                </div>
+                <div class="public-offer-grid public-offer-grid-wide">
+                    <article class="public-offer-card public-offer-banner-card">
+                        <strong>Combo popcorn cuối tuần</strong>
+                        <p>Giảm giá khi đặt vé online và nhận ưu đãi thức ăn tại quầy cho các suất tối từ thứ Sáu đến Chủ Nhật.</p>
+                        <a class="ghost-btn link-btn" href="/showtimes">Đặt vé để nhận ưu đãi</a>
+                    </article>
+                    <article class="public-offer-card public-offer-banner-card">
+                        <strong>Thành viên CinemaHub</strong>
+                        <p>Tích điểm sau mỗi giao dịch để đổi vé ưu tiên, ưu đãi đồ ăn và nhận thông báo suất chiếu mới sớm hơn.</p>
+                        <a class="ghost-btn link-btn" href="/membership">Đăng ký hội viên</a>
+                    </article>
+                    <article class="public-offer-card public-offer-banner-card">
+                        <strong>Khuyến mãi sinh viên</strong>
+                        <p>Áp dụng cho khung giờ tiết kiệm với giao diện đặt vé rõ ràng, phù hợp các nhóm người dùng thường xuyên đi xem phim.</p>
+                        <a class="ghost-btn link-btn" href="/movies">Xem phim áp dụng</a>
+                    </article>
+                </div>
+            </section>
+
+            <section th:if="${publicPage == 'home' || publicPage == 'cinemas'}" class="public-section-block">
+                <div class="public-section-head">
+                    <div>
+                        <p class="section-kicker">Rạp duy nhất</p>
+                        <h2 th:if="${publicPage == 'cinemas'}">Thông tin rạp và 5 phòng chiếu cố định</h2>
+                        <h2 th:if="${publicPage != 'cinemas'}">1 rạp duy nhất với 5 phòng chiếu</h2>
+                    </div>
+                    <span id="cinemaCount" class="muted"></span>
+                </div>
+                <div id="cinemaHomeList" class="public-cinema-grid"></div>
+            </section>
+
+            <section th:if="${publicPage == 'home'}" class="public-section-block">
+                <div class="public-section-head">
+                    <div>
+                        <p class="section-kicker">Vé của tôi</p>
+                        <h2>Lịch sử đặt vé</h2>
+                    </div>
+                    <span id="ticketCount" class="muted"></span>
+                </div>
+                <div id="ticketMessage" class="feedback-box info">Đăng nhập để xem lịch sử đặt vé của bạn.</div>
+                <div id="myTickets" class="ticket-list"></div>
+            </section>
+        </main>
+
+        <footer th:replace="~{fragments/public-footer :: footer()}"></footer>
+    </div>
+
+    <script th:src="@{/js/site.js(v='20260407-1')}" src="/js/site.js?v=20260407-1"></script>
+</body>
+</html>

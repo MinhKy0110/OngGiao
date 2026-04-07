@@ -1,0 +1,8 @@
+/target/
+/.idea/
+*.iml
+/.vscode/
+
+.m2
+*.log
+cloudflared.exe
